@@ -3,3 +3,5 @@ uvicorn[standard]
 sqlalchemy
 pwdlib[argon2]
 pyjwt
+pytest
+httpx
