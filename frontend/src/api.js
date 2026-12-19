@@ -1,0 +1,32 @@
+// all calls to the backend go through this file
+
+export function getToken() {
+  return localStorage.getItem("token");
+}
+
+export function saveToken(token) {
+  localStorage.setItem("token", token);
+}
+
+export function clearToken() {
+  localStorage.removeItem("token");
+}
+
+export async function api(path, options = {}) {
+  const token = getToken();
+
+  const res = await fetch("/api/v1" + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.detail || "Something went wrong");
+  }
+
+  return res.json();
+}
