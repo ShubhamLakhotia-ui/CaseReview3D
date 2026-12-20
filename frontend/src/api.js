@@ -30,5 +30,6 @@ export async function api(path, options = {}) {
     );
   }
 
+  if (res.status === 204) return null;
   return res.json();
 }

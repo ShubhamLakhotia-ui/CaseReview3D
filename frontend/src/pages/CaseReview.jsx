@@ -64,7 +64,7 @@ function CaseReview() {
         </aside>
 
         <section className="review-viewer" aria-label="3D model viewer">
-          <ModelViewer modelKey={caseData.model_key} />
+          <ModelViewer caseId={caseData.id} modelKey={caseData.model_key} />
         </section>
       </div>
     </main>

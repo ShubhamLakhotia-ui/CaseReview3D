@@ -168,3 +168,36 @@
   display: flex;
   gap: 6px;
 }
+
+.marker-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 36px;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.marker-row {
+  gap: 8px;
+}
+
+.marker-name {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mark);
+}
+
+.marker-name:hover,
+.marker-name:focus {
+  border-color: var(--line);
+  background: var(--paper);
+  outline: none;
+}

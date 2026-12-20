@@ -9,6 +9,7 @@ import {
   OrbitControls,
 } from "@react-three/drei";
 
+import { api } from "../api";
 import KneeModel from "./KneeModel";
 import SkullModel from "./SkullModel";
 import "./ModelViewer.css";
@@ -39,16 +40,23 @@ const VIEWS = [
   ["Top", [0, 15, 0.01]],
 ];
 
-function ModelViewer({ modelKey }) {
+function ModelViewer({ caseId, modelKey }) {
   const controls = useRef();
+  const viewer = useRef();
   const [tool, setTool] = useState(null);
   const [hidden, setHidden] = useState([]);
   const [opacity, setOpacity] = useState(1);
   const [markers, setMarkers] = useState([]);
   const [spread, setSpread] = useState(0);
-  const nextMarker = useRef(1);
+  const [label, setLabel] = useState("");
+  const [hovered, setHovered] = useState(null);
   const parts = PARTS[modelKey] ?? PARTS.knee_implant;
   const panel = useRef();
+  const markersUrl = `/cases/${caseId}/markers`;
+
+  useEffect(() => {
+    api(markersUrl).then(setMarkers);
+  }, [markersUrl]);
 
   // close the panel on an outside click (not for markers, they need model clicks)
   useEffect(() => {
@@ -70,17 +78,36 @@ function ModelViewer({ modelKey }) {
     );
   }
 
-  function handleModelClick(e) {
+  async function handleModelClick(e) {
     // nearest surface only, and skip drags
     e.stopPropagation();
     if (tool !== "marker" || e.delta > 4) return;
 
-    const id = nextMarker.current++;
-    setMarkers((current) => [...current, { id, label: `M${id}`, position: e.point.toArray() }]);
+    const [x, y, z] = e.point.toArray();
+    const marker = await api(markersUrl, {
+      method: "POST",
+      body: JSON.stringify({ label: label || `Marker ${markers.length + 1}`, x, y, z }),
+    });
+    setMarkers((current) => [...current, marker]);
+    setLabel("");
   }
 
-  function removeMarker(id) {
-    setMarkers((current) => current.filter((m) => m.id !== id));
+  async function renameMarker(marker, newLabel) {
+    const label = newLabel.trim();
+    if (!label || label === marker.label) return;
+
+    const updated = await api(`${markersUrl}/${marker.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ label }),
+    });
+    setMarkers((current) => current.map((m) => (m.id === marker.id ? updated : m)));
+  }
+
+  async function removeMarker(marker) {
+    if (!window.confirm(`Remove the marker "${marker.label}"?`)) return;
+
+    await api(`${markersUrl}/${marker.id}`, { method: "DELETE" });
+    setMarkers((current) => current.filter((m) => m.id !== marker.id));
   }
 
   function setView(position) {
@@ -90,7 +117,7 @@ function ModelViewer({ modelKey }) {
   }
 
   return (
-    <div className={tool === "marker" ? "viewer placing" : "viewer"}>
+    <div ref={viewer} className={tool === "marker" ? "viewer placing" : "viewer"}>
       <Canvas camera={{ position: [9, 3, 12], fov: 40 }}>
         <ambientLight intensity={0.6} />
         <directionalLight position={[5, 8, 5]} intensity={1.2} />
@@ -98,19 +125,31 @@ function ModelViewer({ modelKey }) {
 
         <Suspense fallback={<Html center>Loading model…</Html>}>
           <group onClick={handleModelClick}>
-            {modelKey === "skull" ? (
-              <SkullModel hidden={hidden} opacity={opacity} />
-            ) : (
+            {modelKey === "skull" && <SkullModel hidden={hidden} opacity={opacity} />}
+            {modelKey === "knee_implant" && (
               <KneeModel hidden={hidden} opacity={opacity} spread={spread} />
             )}
           </group>
         </Suspense>
 
         {markers.map((m) => (
-          <mesh key={m.id} position={m.position}>
-            <sphereGeometry args={[0.12, 16, 16]} />
+          <mesh
+            key={m.id}
+            position={[m.x, m.y, m.z]}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setHovered(m.id);
+            }}
+            onPointerOut={() => setHovered(null)}
+          >
+            <sphereGeometry args={[0.14, 16, 16]} />
             <meshStandardMaterial color="#EA580C" />
-            <Html className="marker-label">{m.label}</Html>
+            {/* labels show on hover, or all of them while the marker panel is open */}
+            {(hovered === m.id || tool === "marker") && (
+              <Html portal={viewer} className="marker-label">
+                {m.label}
+              </Html>
+            )}
           </mesh>
         ))}
         <Environment resolution={256}>
@@ -182,11 +221,26 @@ function ModelViewer({ modelKey }) {
       {tool === "marker" && (
         <div className="tool-panel" ref={panel}>
           <p className="tool-panel-title">Markers</p>
-          <p className="tool-hint">Click the model to place a marker.</p>
+          <input
+            className="marker-input"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="Label, e.g. Possible fracture"
+            aria-label="Label for the next marker"
+            maxLength={100}
+          />
+          <p className="tool-hint">Then click the model to place it.</p>
           {markers.map((m) => (
             <div key={m.id} className="marker-row">
-              <span className="mono">{m.label}</span>
-              <button className="marker-remove" onClick={() => removeMarker(m.id)}>
+              <input
+                className="marker-name"
+                defaultValue={m.label}
+                aria-label="Marker label"
+                maxLength={100}
+                onBlur={(e) => renameMarker(m, e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && e.target.blur()}
+              />
+              <button className="marker-remove" onClick={() => removeMarker(m)}>
                 Remove
               </button>
             </div>
