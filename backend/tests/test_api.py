@@ -45,6 +45,45 @@ def test_status_filter(client):
     assert [c["patient_name"] for c in res.json()] == ["Virat Kohli"]
 
 
+# --- markers ---
+
+def test_case_starts_with_a_marker(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+
+    res = client.get(f"/api/v1/cases/{case['id']}/markers", headers=headers)
+    assert res.status_code == 200
+    assert len(res.json()) == 1
+
+
+def test_add_rename_and_delete_marker(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+    url = f"/api/v1/cases/{case['id']}/markers"
+
+    res = client.post(url, json={"label": "Crack", "x": 1, "y": 2, "z": 3}, headers=headers)
+    assert res.status_code == 201
+    marker_id = res.json()["id"]
+    assert len(client.get(url, headers=headers).json()) == 2
+
+    res = client.patch(f"{url}/{marker_id}", json={"label": "Hairline crack"}, headers=headers)
+    assert res.json()["label"] == "Hairline crack"
+
+    res = client.delete(f"{url}/{marker_id}", headers=headers)
+    assert res.status_code == 204
+    assert len(client.get(url, headers=headers).json()) == 1
+
+
+def test_other_doctors_markers(client):
+    lee_case = client.get("/api/v1/cases", headers=login(client, "lee@test.com")).json()[0]
+    url = f"/api/v1/cases/{lee_case['id']}/markers"
+    headers = login(client, "bander@test.com")
+
+    assert client.get(url, headers=headers).status_code == 404
+    res = client.post(url, json={"label": "Crack", "x": 1, "y": 2, "z": 3}, headers=headers)
+    assert res.status_code == 404
+
+
 # --- access control ---
 
 def test_other_doctors_case(client):
