@@ -1,0 +1,75 @@
+.review {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 62px);
+}
+
+.review .muted {
+  color: var(--muted);
+}
+
+.review-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 32px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.review-back {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.patient-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 10px 32px;
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+
+.review-body {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.review-panel {
+  flex: 1 1 280px;
+  max-width: 340px;
+  padding: 24px 32px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.review-panel h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.review-panel p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.review-viewer {
+  flex: 999 1 500px;
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--viewer);
+  position: relative;
+}
+
+@media (max-width: 700px) {
+  .review-panel {
+    max-width: none;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+}

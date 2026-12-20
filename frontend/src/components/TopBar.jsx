@@ -1,11 +1,14 @@
+import { Link } from "react-router";
 import Logo from "./Logo";
-import "./TopBar.css";
 import ThemeToggle from "./ThemeToggle";
-// top bar for all logged in pages
+import "./TopBar.css";
+
 function TopBar({ user, onLogout }) {
   return (
     <header className="topbar">
-      <Logo />
+      <Link to="/" className="topbar-home">
+        <Logo />
+      </Link>
 
       <div className="topbar-right">
         <ThemeToggle />

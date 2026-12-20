@@ -55,7 +55,6 @@ a {
 .mono {
   font-family: "IBM Plex Mono", monospace;
 }
-/* logo used on login page and top bar */
 .logo {
   display: flex;
   align-items: center;
