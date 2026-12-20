@@ -6,6 +6,7 @@ import "./CaseList.css";
 
 const MODEL_NAMES = {
   knee_implant: "Knee implant",
+  shoulder_implant: "Shoulder implant",
   skull: "Skull",
 };
 

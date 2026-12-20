@@ -11,6 +11,7 @@ import {
 
 import { api } from "../api";
 import KneeModel from "./KneeModel";
+import ShoulderModel from "./ShoulderModel";
 import SkullModel from "./SkullModel";
 import "./ModelViewer.css";
 
@@ -22,6 +23,14 @@ const PARTS = {
     ["insert", "Insert"],
     ["tibia", "Tibia"],
     ["fibula", "Fibula"],
+  ],
+  shoulder_implant: [
+    ["scapula", "Scapula"],
+    ["clavicle", "Clavicle"],
+    ["glenoid", "Glenoid"],
+    ["head", "Head"],
+    ["stem", "Stem"],
+    ["humerus", "Humerus"],
   ],
   skull: [["skull", "Skull"]],
 };
@@ -126,6 +135,9 @@ function ModelViewer({ caseId, modelKey }) {
         <Suspense fallback={<Html center>Loading model…</Html>}>
           <group onClick={handleModelClick}>
             {modelKey === "skull" && <SkullModel hidden={hidden} opacity={opacity} />}
+            {modelKey === "shoulder_implant" && (
+              <ShoulderModel hidden={hidden} opacity={opacity} spread={spread} />
+            )}
             {modelKey === "knee_implant" && (
               <KneeModel hidden={hidden} opacity={opacity} spread={spread} />
             )}
