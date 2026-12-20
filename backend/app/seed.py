@@ -40,6 +40,14 @@ def seed():
              title="Knee revision",
              description="Old implant loose",
              status="in_review", model_key="knee_implant", owner=lee),
+        Case(patient_name="Rohit Sharma", patient_age=39, patient_sex="M", mrn="CR-000185",
+             title="Shoulder replacement planning",
+             description="Check glenoid size before surgery",
+             status="in_review", model_key="shoulder_implant", owner=bander),
+        Case(patient_name="Neymar Jr", patient_age=34, patient_sex="M", mrn="CR-000193",
+             title="Shoulder implant follow up",
+             description="Pain near the stem",
+             status="completed", model_key="shoulder_implant", owner=lee),
     ]
     db.add_all(cases)
     db.flush()
@@ -51,6 +59,8 @@ def seed():
         (cases[2], "Fracture, left side", 1.43, 0.69, -0.36),
         (cases[3], "Frontal bone", 0.09, 1.09, 1.68),
         (cases[4], "Loose stem", 0, -0.8, 0.18),
+        (cases[5], "Check glenoid size", -0.5, 1.5, 0.45),
+        (cases[6], "Stem loosening", 0.8, -0.3, 0.48),
     ]
     db.add_all([
         Marker(case_id=case.id, user_id=case.owner_id, label=label, x=x, y=y, z=z)
@@ -58,7 +68,7 @@ def seed():
     ])
     db.commit()
     db.close()
-    print("Database has 2 users and 5 cases")
+    print("Database has 2 users and 7 cases")
 
 
 if __name__ == "__main__":

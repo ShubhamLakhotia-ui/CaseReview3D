@@ -37,7 +37,7 @@ def test_cases_no_token(client):
 def test_my_cases(client):
     res = client.get("/api/v1/cases", headers=login(client, "bander@test.com"))
     names = {c["patient_name"] for c in res.json()}
-    assert names == {"Virat Kohli", "Lionel Messi", "MS Dhoni"}
+    assert names == {"Virat Kohli", "Lionel Messi", "MS Dhoni", "Rohit Sharma"}
 
 
 def test_status_filter(client):
