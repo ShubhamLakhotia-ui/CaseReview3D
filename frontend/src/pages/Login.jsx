@@ -35,66 +35,53 @@ function Login({ onLogin }) {
 
         {/* simple drawing of the knee model with a measurement, marker and cut line */}
         <svg className="login-drawing" viewBox="0 0 360 300" aria-hidden="true">
-          <g fill="none" stroke="var(--ink)" strokeWidth="2">
-            <rect x="148" y="10" width="64" height="118" rx="28" />
-            <rect
-              x="134"
-              y="120"
-              width="92"
-              height="30"
-              rx="6"
-              fill="var(--accent)"
-              fillOpacity=".18"
-            />
-            <rect
-              x="134"
-              y="156"
-              width="92"
-              height="16"
-              rx="4"
-              fill="var(--accent)"
-              fillOpacity=".18"
-            />
-            <rect x="152" y="172" width="56" height="118" rx="24" />
+          <g fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round">
+            <path d="M157 10h46l12 100h-70z" />
+            <ellipse cx="124" cy="92" rx="15" ry="21" />
+            <path d="M147 188h66l-10 102h-46z" />
+            <rect x="219" y="198" width="8" height="84" rx="4" />
           </g>
+          <g stroke="var(--ink)" strokeWidth="2" fill="var(--accent)" fillOpacity=".18">
+            <circle cx="161" cy="138" r="20" />
+            <circle cx="199" cy="138" r="20" />
+            <rect x="136" y="114" width="88" height="16" rx="4" />
+            <rect x="130" y="176" width="100" height="7" rx="2" />
+          </g>
+          <rect
+            x="134"
+            y="161"
+            width="92"
+            height="12"
+            rx="4"
+            fill="var(--panel)"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          />
           <path
-            d="M250 120v52M236 120h24M236 172h24"
+            d="M252 161v22M240 161h24M240 183h24"
             stroke="var(--accent)"
             strokeWidth="1.5"
           />
-          <text
-            x="264"
-            y="151"
-            className="mono"
-            fontSize="13"
-            fill="var(--accent)"
-          >
+          <text x="268" y="177" className="mono" fontSize="13" fill="var(--accent)">
             12.4 mm
           </text>
-          <circle
-            cx="168"
-            cy="62"
-            r="7"
-            fill="none"
-            stroke="var(--mark)"
-            strokeWidth="2"
-          />
-          <path d="M175 64l40 8" stroke="var(--mark)" strokeWidth="1.5" />
-          <text
-            x="220"
-            y="78"
-            className="mono"
-            fontSize="13"
-            fill="var(--mark)"
-          >
+          <circle cx="172" cy="58" r="7" fill="none" stroke="var(--mark)" strokeWidth="2" />
+          <path d="M179 60l44 10" stroke="var(--mark)" strokeWidth="1.5" />
+          <text x="228" y="76" className="mono" fontSize="13" fill="var(--mark)">
             M1
           </text>
           <path
-            d="M90 232h180"
+            d="M96 240h172"
             stroke="var(--muted)"
             strokeWidth="1.5"
             strokeDasharray="10 4 3 4"
           />
+          <text x="80" y="245" className="mono" fontSize="13" fill="var(--muted)">
+            A
+          </text>
+          <text x="274" y="245" className="mono" fontSize="13" fill="var(--muted)">
+            A
+          </text>
         </svg>
 
         <div>
