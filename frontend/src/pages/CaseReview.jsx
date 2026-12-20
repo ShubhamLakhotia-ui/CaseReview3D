@@ -6,16 +6,31 @@ import StatusBadge from "../components/StatusBadge";
 import ModelViewer from "../components/ModelViewer";
 import "./CaseReview.css";
 
+// times from the api are UTC but have no "Z" at the end
+function formatTime(value) {
+  return new Date(value + "Z").toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function CaseReview() {
   const { id } = useParams();
   const [caseData, setCaseData] = useState(null);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
+  const [notes, setNotes] = useState([]);
+  const [newNote, setNewNote] = useState("");
 
   useEffect(() => {
     api(`/cases/${id}`)
       .then(setCaseData)
       .catch((err) => setError(err.message));
+    api(`/cases/${id}/notes`)
+      .then(setNotes)
+      .catch(() => {});
   }, [id]);
 
   useEffect(() => {
@@ -31,6 +46,17 @@ function CaseReview() {
     });
     setCaseData(updated);
     setToast("Status updated");
+  }
+
+  async function addNote(e) {
+    e.preventDefault();
+    const note = await api(`/cases/${id}/notes`, {
+      method: "POST",
+      body: JSON.stringify({ text: newNote }),
+    });
+    setNotes((current) => [note, ...current]);
+    setNewNote("");
+    setToast("Note saved");
   }
 
   if (error) {
@@ -91,6 +117,36 @@ function CaseReview() {
             <option value="in_review">In review</option>
             <option value="completed">Completed</option>
           </select>
+
+          <form onSubmit={addNote}>
+            <label className="review-label" htmlFor="note">
+              Notes
+            </label>
+            <textarea
+              id="note"
+              className="note-input"
+              rows="3"
+              value={newNote}
+              onChange={(e) => setNewNote(e.target.value)}
+              placeholder="Add a note for this case"
+              maxLength={2000}
+              required
+            />
+            <button type="submit" className="note-save">
+              Save note
+            </button>
+          </form>
+
+          <ul className="note-list">
+            {notes.map((n) => (
+              <li key={n.id} className="note">
+                <p>{n.text}</p>
+                <p className="note-meta mono">
+                  {n.author_name} · {formatTime(n.created_at)}
+                </p>
+              </li>
+            ))}
+          </ul>
         </aside>
 
         <section className="review-viewer" aria-label="3D model viewer">

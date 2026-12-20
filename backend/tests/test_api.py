@@ -95,6 +95,37 @@ def test_change_status_other_doctor(client):
     assert res.status_code == 404
 
 
+# --- notes ---
+
+def test_add_note(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+    url = f"/api/v1/cases/{case['id']}/notes"
+
+    res = client.post(url, json={"text": "Implant looks one size too big"}, headers=headers)
+    assert res.status_code == 201
+    assert res.json()["author_name"] == "Dr. Bander"
+
+    notes = client.get(url, headers=headers).json()
+    assert [n["text"] for n in notes] == ["Implant looks one size too big"]
+
+
+def test_add_note_empty(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+
+    res = client.post(f"/api/v1/cases/{case['id']}/notes", json={"text": "   "}, headers=headers)
+    assert res.status_code == 422
+
+
+def test_other_doctors_notes(client):
+    lee_case = client.get("/api/v1/cases", headers=login(client, "lee@test.com")).json()[0]
+
+    url = f"/api/v1/cases/{lee_case['id']}/notes"
+    res = client.get(url, headers=login(client, "bander@test.com"))
+    assert res.status_code == 404
+
+
 # --- markers ---
 
 def test_case_starts_with_a_marker(client):

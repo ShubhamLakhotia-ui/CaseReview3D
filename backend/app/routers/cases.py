@@ -4,13 +4,15 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
-from app.models import Case, Marker, User
+from app.models import Case, Marker, Note, User
 from app.schemas import (
     CaseDetail,
     CaseSummary,
     MarkerCreate,
     MarkerOut,
     MarkerUpdate,
+    NoteCreate,
+    NoteOut,
     StatusUpdate,
 )
 
@@ -109,3 +111,32 @@ def delete_marker(
     marker = get_case_marker(case_id, marker_id, user, db)
     db.delete(marker)
     db.commit()
+
+
+@router.get("/{case_id}/notes", response_model=list[NoteOut])
+def list_notes(
+    case_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_own_case(case_id, user, db)
+    return db.scalars(select(Note).where(Note.case_id == case_id).order_by(Note.id.desc())).all()
+
+
+@router.post("/{case_id}/notes", response_model=NoteOut, status_code=201)
+def add_note(
+    case_id: int,
+    data: NoteCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_own_case(case_id, user, db)
+    text = data.text.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="Note can't be empty")
+
+    note = Note(case_id=case_id, user_id=user.id, text=text)
+    db.add(note)
+    db.commit()
+    db.refresh(note)
+    return note

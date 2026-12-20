@@ -65,3 +65,16 @@ class MarkerOut(MarkerCreate):
     id: int
 
     model_config = {"from_attributes": True}
+
+
+class NoteCreate(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class NoteOut(BaseModel):
+    id: int
+    text: str
+    author_name: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
