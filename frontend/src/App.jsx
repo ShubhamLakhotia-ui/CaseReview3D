@@ -6,6 +6,7 @@ import CaseList from "./pages/CaseList";
 import CaseReview from "./pages/CaseReview";
 import Login from "./pages/Login";
 import PageNotFound from "./pages/PageNotFound";
+import Profile from "./pages/Profile";
 
 function App() {
   const navigate = useNavigate();
@@ -43,6 +44,7 @@ function App() {
       <Routes>
         <Route path="/" element={<CaseList />} />
         <Route path="/cases/:id" element={<CaseReview />} />
+        <Route path="/profile" element={<Profile user={user} onUpdate={setUser} />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </>

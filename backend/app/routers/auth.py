@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models import User
-from app.schemas import LoginRequest, TokenResponse, UserOut
+from app.schemas import LoginRequest, ProfileUpdate, TokenResponse, UserOut
 from app.security import create_access_token, verify_password
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -27,4 +27,20 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 # returns the logged in user
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
+    return user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_me(
+    data: ProfileUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    name = data.full_name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Name can't be empty")
+
+    user.full_name = name
+    db.commit()
+    db.refresh(user)
     return user

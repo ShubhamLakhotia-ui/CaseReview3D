@@ -27,6 +27,28 @@ def test_login_bad_password(client):
     assert res.status_code == 401
 
 
+# --- profile ---
+
+def test_profile(client):
+    res = client.get("/api/v1/auth/me", headers=login(client, "bander@test.com"))
+    assert res.json()["role"] == "Orthopedic surgeon"
+    assert res.json()["email"] == "bander@test.com"
+
+
+def test_edit_name(client):
+    headers = login(client, "bander@test.com")
+
+    res = client.patch("/api/v1/auth/me", json={"full_name": "Dr. Ravi Bander"}, headers=headers)
+    assert res.status_code == 200
+    assert client.get("/api/v1/auth/me", headers=headers).json()["full_name"] == "Dr. Ravi Bander"
+
+
+def test_edit_name_empty(client):
+    res = client.patch("/api/v1/auth/me", json={"full_name": "   "},
+                       headers=login(client, "bander@test.com"))
+    assert res.status_code == 422
+
+
 # --- cases ---
 
 def test_cases_no_token(client):

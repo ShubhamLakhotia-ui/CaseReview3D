@@ -12,8 +12,13 @@ class UserOut(BaseModel):
     id: int
     email: str
     full_name: str
+    role: str
 
     model_config = {"from_attributes": True}
+
+
+class ProfileUpdate(BaseModel):
+    full_name: str = Field(min_length=1, max_length=100)
 
 
 class TokenResponse(BaseModel):
