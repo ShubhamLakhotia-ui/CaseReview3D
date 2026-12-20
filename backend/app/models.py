@@ -66,3 +66,19 @@ class Note(Base):
     @property
     def author_name(self) -> str:
         return self.author.full_name
+
+
+class History(Base):
+    __tablename__ = "history"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    action: Mapped[str] = mapped_column(String(300))
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    author: Mapped["User"] = relationship()
+
+    @property
+    def author_name(self) -> str:
+        return self.author.full_name

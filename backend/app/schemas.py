@@ -78,3 +78,12 @@ class NoteOut(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class HistoryOut(BaseModel):
+    id: int
+    action: str
+    author_name: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}

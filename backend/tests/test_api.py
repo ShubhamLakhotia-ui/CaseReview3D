@@ -126,6 +126,28 @@ def test_other_doctors_notes(client):
     assert res.status_code == 404
 
 
+# --- history ---
+
+def test_history_records_changes(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+    url = f"/api/v1/cases/{case['id']}"
+
+    client.patch(url, json={"status": "completed"}, headers=headers)
+    client.post(f"{url}/notes", json={"text": "Looks fine"}, headers=headers)
+
+    actions = [h["action"] for h in client.get(f"{url}/history", headers=headers).json()]
+    assert actions == ["added a note", "changed status from New to Completed", "created the case"]
+
+
+def test_other_doctors_history(client):
+    lee_case = client.get("/api/v1/cases", headers=login(client, "lee@test.com")).json()[0]
+
+    url = f"/api/v1/cases/{lee_case['id']}/history"
+    res = client.get(url, headers=login(client, "bander@test.com"))
+    assert res.status_code == 404
+
+
 # --- markers ---
 
 def test_case_starts_with_a_marker(client):

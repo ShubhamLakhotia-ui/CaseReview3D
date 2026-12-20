@@ -49,7 +49,7 @@ const VIEWS = [
   ["Top", [0, 15, 0.01]],
 ];
 
-function ModelViewer({ caseId, modelKey }) {
+function ModelViewer({ caseId, modelKey, onChange }) {
   const controls = useRef();
   const viewer = useRef();
   const [tool, setTool] = useState(null);
@@ -98,6 +98,7 @@ function ModelViewer({ caseId, modelKey }) {
       body: JSON.stringify({ label: label || `Marker ${markers.length + 1}`, x, y, z }),
     });
     setMarkers((current) => [...current, marker]);
+    onChange();
     setLabel("");
   }
 
@@ -110,6 +111,7 @@ function ModelViewer({ caseId, modelKey }) {
       body: JSON.stringify({ label }),
     });
     setMarkers((current) => current.map((m) => (m.id === marker.id ? updated : m)));
+    onChange();
   }
 
   async function removeMarker(marker) {
@@ -117,6 +119,7 @@ function ModelViewer({ caseId, modelKey }) {
 
     await api(`${markersUrl}/${marker.id}`, { method: "DELETE" });
     setMarkers((current) => current.filter((m) => m.id !== marker.id));
+    onChange();
   }
 
   function setView(position) {

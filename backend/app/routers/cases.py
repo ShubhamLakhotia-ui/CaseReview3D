@@ -4,10 +4,11 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import get_current_user
-from app.models import Case, Marker, Note, User
+from app.models import Case, History, Marker, Note, User
 from app.schemas import (
     CaseDetail,
     CaseSummary,
+    HistoryOut,
     MarkerCreate,
     MarkerOut,
     MarkerUpdate,
@@ -18,6 +19,8 @@ from app.schemas import (
 
 router = APIRouter(prefix="/api/v1/cases", tags=["cases"])
 
+STATUS_NAMES = {"new": "New", "in_review": "In review", "completed": "Completed"}
+
 
 # 404 unless the case belongs to the logged in doctor
 def get_own_case(case_id: int, user: User, db: Session) -> Case:
@@ -25,6 +28,10 @@ def get_own_case(case_id: int, user: User, db: Session) -> Case:
     if not case or case.owner_id != user.id:
         raise HTTPException(status_code=404, detail="Case not found")
     return case
+
+
+def add_history(db: Session, case_id: int, user: User, action: str):
+    db.add(History(case_id=case_id, user_id=user.id, action=action))
 
 
 @router.get("", response_model=list[CaseSummary])
@@ -47,7 +54,10 @@ def update_status(
     db: Session = Depends(get_db),
 ):
     case = get_own_case(case_id, user, db)
-    case.status = data.status
+    if data.status != case.status:
+        old, new = STATUS_NAMES[case.status], STATUS_NAMES[data.status]
+        add_history(db, case_id, user, f"changed status from {old} to {new}")
+        case.status = data.status
     db.commit()
     db.refresh(case)
     return case
@@ -73,6 +83,7 @@ def add_marker(
     get_own_case(case_id, user, db)
     marker = Marker(case_id=case_id, user_id=user.id, **data.model_dump())
     db.add(marker)
+    add_history(db, case_id, user, f'placed marker "{marker.label}"')
     db.commit()
     db.refresh(marker)
     return marker
@@ -95,6 +106,7 @@ def rename_marker(
     db: Session = Depends(get_db),
 ):
     marker = get_case_marker(case_id, marker_id, user, db)
+    add_history(db, case_id, user, f'renamed marker "{marker.label}" to "{data.label}"')
     marker.label = data.label
     db.commit()
     db.refresh(marker)
@@ -109,6 +121,7 @@ def delete_marker(
     db: Session = Depends(get_db),
 ):
     marker = get_case_marker(case_id, marker_id, user, db)
+    add_history(db, case_id, user, f'removed marker "{marker.label}"')
     db.delete(marker)
     db.commit()
 
@@ -137,6 +150,18 @@ def add_note(
 
     note = Note(case_id=case_id, user_id=user.id, text=text)
     db.add(note)
+    add_history(db, case_id, user, "added a note")
     db.commit()
     db.refresh(note)
     return note
+
+
+@router.get("/{case_id}/history", response_model=list[HistoryOut])
+def list_history(
+    case_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_own_case(case_id, user, db)
+    query = select(History).where(History.case_id == case_id).order_by(History.id.desc())
+    return db.scalars(query).all()

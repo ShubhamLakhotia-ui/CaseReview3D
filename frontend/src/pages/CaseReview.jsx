@@ -22,6 +22,7 @@ function CaseReview() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [notes, setNotes] = useState([]);
+  const [history, setHistory] = useState([]);
   const [newNote, setNewNote] = useState("");
 
   useEffect(() => {
@@ -31,6 +32,9 @@ function CaseReview() {
     api(`/cases/${id}/notes`)
       .then(setNotes)
       .catch(() => {});
+    api(`/cases/${id}/history`)
+      .then(setHistory)
+      .catch(() => {});
   }, [id]);
 
   useEffect(() => {
@@ -39,6 +43,10 @@ function CaseReview() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  async function reloadHistory() {
+    setHistory(await api(`/cases/${id}/history`));
+  }
+
   async function changeStatus(status) {
     const updated = await api(`/cases/${id}`, {
       method: "PATCH",
@@ -46,6 +54,7 @@ function CaseReview() {
     });
     setCaseData(updated);
     setToast("Status updated");
+    reloadHistory();
   }
 
   async function addNote(e) {
@@ -57,6 +66,7 @@ function CaseReview() {
     setNotes((current) => [note, ...current]);
     setNewNote("");
     setToast("Note saved");
+    reloadHistory();
   }
 
   if (error) {
@@ -147,10 +157,26 @@ function CaseReview() {
               </li>
             ))}
           </ul>
+
+          <p className="review-label">History</p>
+          <ol className="history-list">
+            {history.map((h) => (
+              <li key={h.id}>
+                <span className="history-time mono">{formatTime(h.created_at)}</span>
+                <span>
+                  {h.author_name} {h.action}
+                </span>
+              </li>
+            ))}
+          </ol>
         </aside>
 
         <section className="review-viewer" aria-label="3D model viewer">
-          <ModelViewer caseId={caseData.id} modelKey={caseData.model_key} />
+          <ModelViewer
+            caseId={caseData.id}
+            modelKey={caseData.model_key}
+            onChange={reloadHistory}
+          />
         </section>
       </div>
 
