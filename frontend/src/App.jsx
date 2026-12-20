@@ -28,9 +28,14 @@ function App() {
     navigate("/");
   }
 
+  function login(loggedInUser) {
+    setUser(loggedInUser);
+    navigate("/");
+  }
+
   if (checking) return null;
 
-  if (!user) return <Login onLogin={setUser} />;
+  if (!user) return <Login onLogin={login} />;
 
   return (
     <>
