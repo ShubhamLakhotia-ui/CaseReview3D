@@ -1,5 +1,5 @@
 from app.database import Base, SessionLocal, engine
-from app.models import Case, Marker, User
+from app.models import Case, History, Marker, User
 from app.security import hash_password
 
 # all patients below are made up - no real patient data
@@ -66,6 +66,11 @@ def seed():
         Marker(case_id=case.id, user_id=case.owner_id, label=label, x=x, y=y, z=z)
         for case, label, x, y, z in starting_markers
     ])
+    db.add_all([
+        History(case_id=case.id, user_id=case.owner_id, action="created the case")
+        for case in cases
+    ])
+
     db.commit()
     db.close()
     print("Database has 2 users and 7 cases")

@@ -6,16 +6,68 @@ import StatusBadge from "../components/StatusBadge";
 import ModelViewer from "../components/ModelViewer";
 import "./CaseReview.css";
 
+// times from the api are UTC but have no "Z" at the end
+function formatTime(value) {
+  return new Date(value + "Z").toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function CaseReview() {
   const { id } = useParams();
   const [caseData, setCaseData] = useState(null);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
+  const [notes, setNotes] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [newNote, setNewNote] = useState("");
 
   useEffect(() => {
     api(`/cases/${id}`)
       .then(setCaseData)
       .catch((err) => setError(err.message));
+    api(`/cases/${id}/notes`)
+      .then(setNotes)
+      .catch(() => {});
+    api(`/cases/${id}/history`)
+      .then(setHistory)
+      .catch(() => {});
   }, [id]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 2500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  async function reloadHistory() {
+    setHistory(await api(`/cases/${id}/history`));
+  }
+
+  async function changeStatus(status) {
+    const updated = await api(`/cases/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+    setCaseData(updated);
+    setToast("Status updated");
+    reloadHistory();
+  }
+
+  async function addNote(e) {
+    e.preventDefault();
+    const note = await api(`/cases/${id}/notes`, {
+      method: "POST",
+      body: JSON.stringify({ text: newNote }),
+    });
+    setNotes((current) => [note, ...current]);
+    setNewNote("");
+    setToast("Note saved");
+    reloadHistory();
+  }
 
   if (error) {
     return (
@@ -61,12 +113,78 @@ function CaseReview() {
         <aside className="review-panel">
           <h1>{caseData.title}</h1>
           <p className="muted">{caseData.description}</p>
+
+          <label className="review-label" htmlFor="status">
+            Status
+          </label>
+          <select
+            id="status"
+            className="review-select"
+            value={caseData.status}
+            onChange={(e) => changeStatus(e.target.value)}
+          >
+            <option value="new">New</option>
+            <option value="in_review">In review</option>
+            <option value="completed">Completed</option>
+          </select>
+
+          <form onSubmit={addNote}>
+            <label className="review-label" htmlFor="note">
+              Notes
+            </label>
+            <textarea
+              id="note"
+              className="note-input"
+              rows="3"
+              value={newNote}
+              onChange={(e) => setNewNote(e.target.value)}
+              placeholder="Add a note for this case"
+              maxLength={2000}
+              required
+            />
+            <button type="submit" className="note-save">
+              Save note
+            </button>
+          </form>
+
+          <ul className="note-list">
+            {notes.map((n) => (
+              <li key={n.id} className="note">
+                <p>{n.text}</p>
+                <p className="note-meta mono">
+                  {n.author_name} · {formatTime(n.created_at)}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <p className="review-label">History</p>
+          <ol className="history-list">
+            {history.map((h) => (
+              <li key={h.id}>
+                <span className="history-time mono">{formatTime(h.created_at)}</span>
+                <span>
+                  {h.author_name} {h.action}
+                </span>
+              </li>
+            ))}
+          </ol>
         </aside>
 
         <section className="review-viewer" aria-label="3D model viewer">
-          <ModelViewer caseId={caseData.id} modelKey={caseData.model_key} />
+          <ModelViewer
+            caseId={caseData.id}
+            modelKey={caseData.model_key}
+            onChange={reloadHistory}
+          />
         </section>
       </div>
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
     </main>
   );
 }
