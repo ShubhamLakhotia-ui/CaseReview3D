@@ -164,8 +164,11 @@ def test_add_rename_and_delete_marker(client):
     case = client.get("/api/v1/cases", headers=headers).json()[0]
     url = f"/api/v1/cases/{case['id']}/markers"
 
-    res = client.post(url, json={"label": "Crack", "x": 1, "y": 2, "z": 3}, headers=headers)
+    marker = {"label": "Crack", "part": "femur", "severity": "high", "x": 1, "y": 2, "z": 3}
+    res = client.post(url, json=marker, headers=headers)
     assert res.status_code == 201
+    assert res.json()["part"] == "femur"
+    assert res.json()["severity"] == "high"
     marker_id = res.json()["id"]
     assert len(client.get(url, headers=headers).json()) == 2
 
@@ -175,6 +178,15 @@ def test_add_rename_and_delete_marker(client):
     res = client.delete(f"{url}/{marker_id}", headers=headers)
     assert res.status_code == 204
     assert len(client.get(url, headers=headers).json()) == 1
+
+
+def test_marker_bad_severity(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+
+    marker = {"label": "Crack", "severity": "extreme", "x": 1, "y": 2, "z": 3}
+    res = client.post(f"/api/v1/cases/{case['id']}/markers", json=marker, headers=headers)
+    assert res.status_code == 422
 
 
 def test_other_doctors_markers(client):

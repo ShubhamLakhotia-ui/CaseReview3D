@@ -54,17 +54,18 @@ def seed():
 
     # one starting marker per case, on the area to review
     starting_markers = [
-        (cases[0], "Check implant size", 0, 1.15, 0.65),
-        (cases[1], "Review tray position", 0, -0.12, 1.15),
-        (cases[2], "Fracture, left side", 1.43, 0.69, -0.36),
-        (cases[3], "Frontal bone", 0.09, 1.09, 1.68),
-        (cases[4], "Loose stem", 0, -0.8, 0.18),
-        (cases[5], "Check glenoid size", -0.5, 1.5, 0.45),
-        (cases[6], "Stem loosening", 0.8, -0.3, 0.48),
+        (cases[0], "Check implant size", "medium", "implant-top", 0, 1.15, 0.65),
+        (cases[1], "Review tray position", "low", "implant-bottom", 0, -0.12, 1.15),
+        (cases[2], "Fracture, left side", "high", None, 1.43, 0.69, -0.36),
+        (cases[3], "Frontal bone", "medium", None, 0.09, 1.09, 1.68),
+        (cases[4], "Loose stem", "high", "implant-bottom", 0, -0.8, 0.18),
+        (cases[5], "Check glenoid size", "medium", "glenoid", -0.5, 1.5, 0.45),
+        (cases[6], "Stem loosening", "high", "humerus", 0.8, -0.3, 0.48),
     ]
     db.add_all([
-        Marker(case_id=case.id, user_id=case.owner_id, label=label, x=x, y=y, z=z)
-        for case, label, x, y, z in starting_markers
+        Marker(case_id=case.id, user_id=case.owner_id, label=label, severity=severity,
+               part=part, x=x, y=y, z=z)
+        for case, label, severity, part, x, y, z in starting_markers
     ])
     db.add_all([
         History(case_id=case.id, user_id=case.owner_id, action="created the case")

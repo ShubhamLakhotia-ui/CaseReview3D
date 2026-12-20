@@ -83,7 +83,8 @@ def add_marker(
     get_own_case(case_id, user, db)
     marker = Marker(case_id=case_id, user_id=user.id, **data.model_dump())
     db.add(marker)
-    add_history(db, case_id, user, f'placed marker "{marker.label}"')
+    level = marker.severity.capitalize()
+    add_history(db, case_id, user, f'placed marker "{marker.label}" ({level})')
     db.commit()
     db.refresh(marker)
     return marker

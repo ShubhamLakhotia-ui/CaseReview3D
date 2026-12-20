@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   ContactShadows,
   Environment,
@@ -49,6 +49,48 @@ const VIEWS = [
   ["Top", [0, 15, 0.01]],
 ];
 
+const SEVERITY = { low: "Low", medium: "Medium", high: "High" };
+const PIN_COLORS = { low: "#0E7C86", medium: "#D97706", high: "#DC2626" };
+
+function isShown(object, model) {
+  for (let o = object; o; o = o.parent) {
+    if (!o.visible) return false;
+    if (o === model) return true;
+  }
+  return false;
+}
+
+function MarkerPin({ marker, showLabel, viewer, onHover }) {
+  const pin = useRef();
+  const scene = useThree((state) => state.scene);
+
+  useFrame(() => {
+    const part = marker.part && scene.getObjectByName(marker.part);
+    const offset = part ? part.position : { x: 0, y: 0, z: 0 };
+    pin.current.position.set(marker.x + offset.x, marker.y + offset.y, marker.z + offset.z);
+  });
+
+  return (
+    <mesh
+      ref={pin}
+      position={[marker.x, marker.y, marker.z]}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        onHover(marker.id);
+      }}
+      onPointerOut={() => onHover(null)}
+    >
+      <sphereGeometry args={[0.14, 16, 16]} />
+      <meshStandardMaterial color={PIN_COLORS[marker.severity]} />
+      {showLabel && (
+        <Html portal={viewer} className="marker-label">
+          {marker.label}
+        </Html>
+      )}
+    </mesh>
+  );
+}
+
 function ModelViewer({ caseId, modelKey, onChange }) {
   const controls = useRef();
   const viewer = useRef();
@@ -59,6 +101,7 @@ function ModelViewer({ caseId, modelKey, onChange }) {
   const [spread, setSpread] = useState(0);
   const [label, setLabel] = useState("");
   const [hovered, setHovered] = useState(null);
+  const [pending, setPending] = useState(null);
   const parts = PARTS[modelKey] ?? PARTS.knee_implant;
   const panel = useRef();
   const markersUrl = `/cases/${caseId}/markers`;
@@ -87,19 +130,41 @@ function ModelViewer({ caseId, modelKey, onChange }) {
     );
   }
 
-  async function handleModelClick(e) {
+  function handleModelClick(e) {
     // nearest surface only, and skip drags
     e.stopPropagation();
     if (tool !== "marker" || e.delta > 4) return;
 
-    const [x, y, z] = e.point.toArray();
+    // three.js still hits hidden parts, so take the first hit that is shown
+    const hit = e.intersections.find((h) => isShown(h.object, e.eventObject));
+    if (!hit) return;
+
+    // keep the point as it is when not exploded, plus the part it is on
+    let part = hit.object;
+    while (part && !part.userData.moves) part = part.parent;
+    const point = hit.point.clone();
+    if (part) point.sub(part.position);
+
+    setPending({ part: part?.name ?? null, point: point.toArray(), shown: hit.point.toArray() });
+  }
+
+  async function placeMarker(severity) {
+    const [x, y, z] = pending.point;
     const marker = await api(markersUrl, {
       method: "POST",
-      body: JSON.stringify({ label: label || `Marker ${markers.length + 1}`, x, y, z }),
+      body: JSON.stringify({
+        label: label || `Marker ${markers.length + 1}`,
+        part: pending.part,
+        severity,
+        x,
+        y,
+        z,
+      }),
     });
     setMarkers((current) => [...current, marker]);
     onChange();
     setLabel("");
+    setPending(null);
   }
 
   async function renameMarker(marker, newLabel) {
@@ -148,25 +213,39 @@ function ModelViewer({ caseId, modelKey, onChange }) {
         </Suspense>
 
         {markers.map((m) => (
-          <mesh
+          <MarkerPin
             key={m.id}
-            position={[m.x, m.y, m.z]}
-            onPointerOver={(e) => {
-              e.stopPropagation();
-              setHovered(m.id);
-            }}
-            onPointerOut={() => setHovered(null)}
-          >
-            <sphereGeometry args={[0.14, 16, 16]} />
-            <meshStandardMaterial color="#EA580C" />
-            {/* labels show on hover, or all of them while the marker panel is open */}
-            {(hovered === m.id || tool === "marker") && (
-              <Html portal={viewer} className="marker-label">
-                {m.label}
-              </Html>
-            )}
-          </mesh>
+            marker={m}
+            viewer={viewer}
+            onHover={setHovered}
+            // labels show on hover, or all of them while the marker panel is open
+            showLabel={hovered === m.id || tool === "marker"}
+          />
         ))}
+
+        {pending && tool === "marker" && (
+          <mesh position={pending.shown}>
+            <sphereGeometry args={[0.14, 16, 16]} />
+            <meshStandardMaterial color="#EA580C" transparent opacity={0.5} />
+            <Html portal={viewer} className="marker-confirm">
+              <p>Place &ldquo;{label || `Marker ${markers.length + 1}`}&rdquo; here?</p>
+              <div className="marker-confirm-buttons">
+                {Object.entries(SEVERITY).map(([value, name]) => (
+                  <button
+                    key={value}
+                    className={`severity-button ${value}`}
+                    onClick={() => placeMarker(value)}
+                  >
+                    {name}
+                  </button>
+                ))}
+                <button className="marker-cancel" onClick={() => setPending(null)}>
+                  Cancel
+                </button>
+              </div>
+            </Html>
+          </mesh>
+        )}
         <Environment resolution={256}>
           <Lightformer intensity={2} position={[0, 5, 5]} scale={[10, 10, 1]} />
         </Environment>
@@ -244,7 +323,7 @@ function ModelViewer({ caseId, modelKey, onChange }) {
             aria-label="Label for the next marker"
             maxLength={100}
           />
-          <p className="tool-hint">Then click the model to place it.</p>
+          <p className="tool-hint">Then click the model and pick how serious it is.</p>
           {markers.map((m) => (
             <div key={m.id} className="marker-row">
               <input
@@ -255,6 +334,7 @@ function ModelViewer({ caseId, modelKey, onChange }) {
                 onBlur={(e) => renameMarker(m, e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && e.target.blur()}
               />
+              <span className={`severity-tag ${m.severity}`}>{SEVERITY[m.severity]}</span>
               <button className="marker-remove" onClick={() => removeMarker(m)}>
                 Remove
               </button>

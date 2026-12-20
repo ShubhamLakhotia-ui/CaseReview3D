@@ -96,7 +96,7 @@
   z-index: 1;
   top: 24px;
   left: 44px;
-  width: 220px;
+  width: 260px;
   padding: 14px 16px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -210,4 +210,74 @@
   border-color: var(--line);
   background: var(--paper);
   outline: none;
+}
+
+.severity-tag {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.severity-tag.low {
+  color: #0e7c86;
+}
+
+.severity-tag.medium {
+  color: #d97706;
+}
+
+.severity-tag.high {
+  color: #dc2626;
+}
+
+.marker-confirm {
+  margin: 12px 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+}
+
+.marker-confirm p {
+  margin: 0 0 8px;
+}
+
+.marker-confirm-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.severity-button,
+.marker-cancel {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.severity-button {
+  border: none;
+  color: #ffffff;
+}
+
+.severity-button.low {
+  background: #0e7c86;
+}
+
+.severity-button.medium {
+  background: #d97706;
+}
+
+.severity-button.high {
+  background: #dc2626;
+}
+
+.marker-cancel {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
 }

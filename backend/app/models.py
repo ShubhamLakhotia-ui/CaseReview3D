@@ -46,6 +46,8 @@ class Marker(Base):
     case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     label: Mapped[str] = mapped_column(String(100))
+    part: Mapped[str | None] = mapped_column(String(50))
+    severity: Mapped[str] = mapped_column(String(10), default="medium")
     x: Mapped[float]
     y: Mapped[float]
     z: Mapped[float]
