@@ -303,6 +303,8 @@ function ModelViewer({ caseId, modelKey }) {
       <span className="corner bottom-left" />
       <span className="corner bottom-right" />
 
+      <p className="viewer-hint">Drag to rotate · Scroll to zoom · Right-drag to pan</p>
+
       <button className="viewer-reset" onClick={() => controls.current.reset()}>
         Reset view
       </button>
