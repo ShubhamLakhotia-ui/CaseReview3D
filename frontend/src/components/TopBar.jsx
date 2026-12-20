@@ -12,7 +12,9 @@ function TopBar({ user, onLogout }) {
 
       <div className="topbar-right">
         <ThemeToggle />
-        <span className="topbar-name">{user.full_name}</span>
+        <Link to="/profile" className="topbar-name">
+          {user.full_name}
+        </Link>
         <button className="topbar-button" onClick={onLogout}>
           Sign out
         </button>

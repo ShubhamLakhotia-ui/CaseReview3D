@@ -13,9 +13,9 @@ def seed():
 
     db = SessionLocal()
 
-    bander = User(email="bander@test.com", full_name="Dr. Bander",
+    bander = User(email="bander@test.com", full_name="Dr. Bander", role="Orthopedic surgeon",
                   password_hash=hash_password(DEMO_PASSWORD))
-    lee = User(email="lee@test.com", full_name="Dr. Sarah Lee",
+    lee = User(email="lee@test.com", full_name="Dr. Sarah Lee", role="Radiologist",
                password_hash=hash_password(DEMO_PASSWORD))
     db.add_all([bander, lee])
 
