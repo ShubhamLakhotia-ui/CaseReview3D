@@ -10,12 +10,28 @@ function CaseReview() {
   const { id } = useParams();
   const [caseData, setCaseData] = useState(null);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState("");
 
   useEffect(() => {
     api(`/cases/${id}`)
       .then(setCaseData)
       .catch((err) => setError(err.message));
   }, [id]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 2500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  async function changeStatus(status) {
+    const updated = await api(`/cases/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+    setCaseData(updated);
+    setToast("Status updated");
+  }
 
   if (error) {
     return (
@@ -61,12 +77,32 @@ function CaseReview() {
         <aside className="review-panel">
           <h1>{caseData.title}</h1>
           <p className="muted">{caseData.description}</p>
+
+          <label className="review-label" htmlFor="status">
+            Status
+          </label>
+          <select
+            id="status"
+            className="review-select"
+            value={caseData.status}
+            onChange={(e) => changeStatus(e.target.value)}
+          >
+            <option value="new">New</option>
+            <option value="in_review">In review</option>
+            <option value="completed">Completed</option>
+          </select>
         </aside>
 
         <section className="review-viewer" aria-label="3D model viewer">
           <ModelViewer caseId={caseData.id} modelKey={caseData.model_key} />
         </section>
       </div>
+
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
     </main>
   );
 }

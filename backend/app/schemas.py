@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -38,6 +39,10 @@ class CaseSummary(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class StatusUpdate(BaseModel):
+    status: Literal["new", "in_review", "completed"]
 
 
 class CaseDetail(CaseSummary):

@@ -5,7 +5,14 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models import Case, Marker, User
-from app.schemas import CaseDetail, CaseSummary, MarkerCreate, MarkerOut, MarkerUpdate
+from app.schemas import (
+    CaseDetail,
+    CaseSummary,
+    MarkerCreate,
+    MarkerOut,
+    MarkerUpdate,
+    StatusUpdate,
+)
 
 router = APIRouter(prefix="/api/v1/cases", tags=["cases"])
 
@@ -28,6 +35,20 @@ def list_cases(status: str | None = None, user: User = Depends(get_current_user)
 @router.get("/{case_id}", response_model=CaseDetail)
 def get_case(case_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return get_own_case(case_id, user, db)
+
+
+@router.patch("/{case_id}", response_model=CaseDetail)
+def update_status(
+    case_id: int,
+    data: StatusUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    case = get_own_case(case_id, user, db)
+    case.status = data.status
+    db.commit()
+    db.refresh(case)
+    return case
 
 
 @router.get("/{case_id}/markers", response_model=list[MarkerOut])

@@ -67,6 +67,34 @@ def test_status_filter(client):
     assert [c["patient_name"] for c in res.json()] == ["Virat Kohli"]
 
 
+# --- status ---
+
+def test_change_status(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+    url = f"/api/v1/cases/{case['id']}"
+
+    res = client.patch(url, json={"status": "completed"}, headers=headers)
+    assert res.status_code == 200
+    assert client.get(url, headers=headers).json()["status"] == "completed"
+
+
+def test_change_status_invalid(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+
+    res = client.patch(f"/api/v1/cases/{case['id']}", json={"status": "done"}, headers=headers)
+    assert res.status_code == 422
+
+
+def test_change_status_other_doctor(client):
+    lee_case = client.get("/api/v1/cases", headers=login(client, "lee@test.com")).json()[0]
+
+    res = client.patch(f"/api/v1/cases/{lee_case['id']}", json={"status": "completed"},
+                       headers=login(client, "bander@test.com"))
+    assert res.status_code == 404
+
+
 # --- markers ---
 
 def test_case_starts_with_a_marker(client):
