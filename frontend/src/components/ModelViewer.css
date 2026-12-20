@@ -53,3 +53,151 @@
   cursor: pointer;
   z-index: 1;
 }
+
+.tool-rail {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  right: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tool {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tool.active {
+  border-color: var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tool-panel {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  left: 44px;
+  width: 220px;
+  padding: 14px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.tool-panel-title {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.tool-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  cursor: pointer;
+}
+
+.tool-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.tool-panel label.tool-panel-title {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tool-slider {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.placing canvas {
+  cursor: crosshair;
+}
+
+.tool-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.marker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  color: var(--mark);
+}
+
+.marker-remove {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.marker-remove:hover {
+  color: var(--ink);
+}
+
+.marker-label {
+  margin: -24px 0 0 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--mark);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.view-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.marker-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 36px;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.marker-row {
+  gap: 8px;
+}
+
+.marker-name {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mark);
+}
+
+.marker-name:hover,
+.marker-name:focus {
+  border-color: var(--line);
+  background: var(--paper);
+  outline: none;
+}

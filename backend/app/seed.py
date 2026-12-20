@@ -1,5 +1,5 @@
 from app.database import Base, SessionLocal, engine
-from app.models import Case, User
+from app.models import Case, Marker, User
 from app.security import hash_password
 
 # all patients below are made up - no real patient data
@@ -19,7 +19,7 @@ def seed():
                password_hash=hash_password(DEMO_PASSWORD))
     db.add_all([bander, lee])
 
-    db.add_all([
+    cases = [
         Case(patient_name="Virat Kohli", patient_age=36, patient_sex="M", mrn="CR-000124",
              title="Knee replacement planning",
              description="Check implant size before surgery",
@@ -40,8 +40,22 @@ def seed():
              title="Knee revision",
              description="Old implant loose",
              status="in_review", model_key="knee_implant", owner=lee),
-    ])
+    ]
+    db.add_all(cases)
+    db.flush()
 
+    # one starting marker per case, on the area to review
+    starting_markers = [
+        (cases[0], "Check implant size", 0, 1.15, 0.65),
+        (cases[1], "Review tray position", 0, -0.12, 1.15),
+        (cases[2], "Fracture, left side", 1.43, 0.69, -0.36),
+        (cases[3], "Frontal bone", 0.09, 1.09, 1.68),
+        (cases[4], "Loose stem", 0, -0.8, 0.18),
+    ]
+    db.add_all([
+        Marker(case_id=case.id, user_id=case.owner_id, label=label, x=x, y=y, z=z)
+        for case, label, x, y, z in starting_markers
+    ])
     db.commit()
     db.close()
     print("Database has 2 users and 5 cases")

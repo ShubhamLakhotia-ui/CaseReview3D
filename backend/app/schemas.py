@@ -1,5 +1,7 @@
-from pydantic import BaseModel
 from datetime import datetime
+
+from pydantic import BaseModel, Field
+
 
 class LoginRequest(BaseModel):
     email: str
@@ -19,6 +21,7 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     user: UserOut
 
+
 class CaseSummary(BaseModel):
     id: int
     patient_name: str
@@ -31,6 +34,24 @@ class CaseSummary(BaseModel):
 
     model_config = {"from_attributes": True}
 
+
 class CaseDetail(CaseSummary):
     patient_sex: str
     description: str
+
+
+class MarkerCreate(BaseModel):
+    label: str = Field(min_length=1, max_length=100)
+    x: float
+    y: float
+    z: float
+
+
+class MarkerUpdate(BaseModel):
+    label: str = Field(min_length=1, max_length=100)
+
+
+class MarkerOut(MarkerCreate):
+    id: int
+
+    model_config = {"from_attributes": True}

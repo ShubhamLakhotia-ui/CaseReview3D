@@ -24,7 +24,7 @@ class Case(Base):
     patient_name: Mapped[str] = mapped_column(String(100))
     patient_age: Mapped[int]
     patient_sex: Mapped[str] = mapped_column(String(1))
-    # made-up medical 
+    # made-up medical record number
     mrn: Mapped[str] = mapped_column(String(20), unique=True)
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="")
@@ -36,3 +36,16 @@ class Case(Base):
 
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     owner: Mapped["User"] = relationship(back_populates="cases")
+
+
+class Marker(Base):
+    __tablename__ = "markers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    label: Mapped[str] = mapped_column(String(100))
+    x: Mapped[float]
+    y: Mapped[float]
+    z: Mapped[float]
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

@@ -6,9 +6,10 @@ import { MeshStandardMaterial } from "three";
 const boneMaterial = new MeshStandardMaterial({
   color: "#e8e1d3",
   roughness: 0.7,
+  transparent: true,
 });
 
-function SkullModel() {
+function SkullModel({ hidden, opacity }) {
   const { scene } = useGLTF("/models/skull.glb");
 
   // the file has a glassy material, use the same bone look as the knee instead
@@ -18,9 +19,13 @@ function SkullModel() {
     });
   }, [scene]);
 
+  useEffect(() => {
+    boneMaterial.opacity = opacity;
+  }, [opacity]);
+
   return (
     <Center>
-      <primitive object={scene} scale={12} />
+      <primitive object={scene} scale={18} visible={!hidden.includes("skull")} />
     </Center>
   );
 }
