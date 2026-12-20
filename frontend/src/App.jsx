@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Route, Routes } from "react-router";
+import { Route, Routes, useNavigate } from "react-router";
 import { api, clearToken, getToken } from "./api";
 import TopBar from "./components/TopBar";
 import CaseList from "./pages/CaseList";
@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import PageNotFound from "./pages/PageNotFound";
 
 function App() {
+  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(() => Boolean(getToken()));
 
@@ -24,6 +25,7 @@ function App() {
   function logout() {
     clearToken();
     setUser(null);
+    navigate("/");
   }
 
   if (checking) return null;
