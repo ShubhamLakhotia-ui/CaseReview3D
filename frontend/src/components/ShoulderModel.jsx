@@ -10,7 +10,12 @@ function ShoulderModel({ hidden, opacity, spread }) {
   return (
     <group position={[0, 1.5, 0]}>
       {/* scapula - shoulder blade */}
-      <group name="scapula" visible={!hidden.includes("scapula")} position={move(-1.6)}>
+      <group
+        name="scapula"
+        userData={{ moves: true }}
+        visible={!hidden.includes("scapula")}
+        position={move(-1.6)}
+      >
         <mesh position={[-1.9, -0.55, -0.3]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[1.5, 1.5, 0.2, 3]} />
           <meshStandardMaterial {...bone} transparent opacity={opacity} />
@@ -22,7 +27,12 @@ function ShoulderModel({ hidden, opacity, spread }) {
       </group>
 
       {/* clavicle - collarbone */}
-      <group name="clavicle" visible={!hidden.includes("clavicle")} position={move(-1.6)}>
+      <group
+        name="clavicle"
+        userData={{ moves: true }}
+        visible={!hidden.includes("clavicle")}
+        position={move(-1.6)}
+      >
         <mesh position={[-1.9, 1.25, 0.3]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.15, 0.15, 3, 16]} />
           <meshStandardMaterial {...bone} transparent opacity={opacity} />
@@ -30,7 +40,12 @@ function ShoulderModel({ hidden, opacity, spread }) {
       </group>
 
       {/* glenoid - plastic socket */}
-      <group name="glenoid" visible={!hidden.includes("glenoid")} position={move(-0.8)}>
+      <group
+        name="glenoid"
+        userData={{ moves: true }}
+        visible={!hidden.includes("glenoid")}
+        position={move(-0.8)}
+      >
         <mesh position={[-0.5, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.45, 0.45, 0.15, 32]} />
           <meshStandardMaterial {...plastic} />
@@ -38,7 +53,12 @@ function ShoulderModel({ hidden, opacity, spread }) {
       </group>
 
       {/* head - metal ball */}
-      <group name="head" visible={!hidden.includes("head")} position={move(0.3)}>
+      <group
+        name="head"
+        userData={{ moves: true }}
+        visible={!hidden.includes("head")}
+        position={move(0.3)}
+      >
         <mesh scale={[0.55, 1, 1]}>
           <sphereGeometry args={[0.7, 32, 16]} />
           <meshStandardMaterial {...metal} />
@@ -46,7 +66,12 @@ function ShoulderModel({ hidden, opacity, spread }) {
       </group>
 
       {/* stem - metal rod inside the humerus */}
-      <group name="stem" visible={!hidden.includes("stem")} position={move(1)}>
+      <group
+        name="stem"
+        userData={{ moves: true }}
+        visible={!hidden.includes("stem")}
+        position={move(1)}
+      >
         <mesh position={[0.55, -0.25, 0]} rotation={[0, 0, Math.PI / 4]}>
           <cylinderGeometry args={[0.18, 0.2, 0.6, 24]} />
           <meshStandardMaterial {...metal} />
@@ -58,7 +83,12 @@ function ShoulderModel({ hidden, opacity, spread }) {
       </group>
 
       {/* humerus - upper arm bone */}
-      <group name="humerus" visible={!hidden.includes("humerus")} position={move(1.6)}>
+      <group
+        name="humerus"
+        userData={{ moves: true }}
+        visible={!hidden.includes("humerus")}
+        position={move(1.6)}
+      >
         <mesh position={[0.8, -2.4, 0]}>
           <cylinderGeometry args={[0.5, 0.35, 4, 32]} />
           <meshStandardMaterial {...bone} transparent opacity={opacity} />
