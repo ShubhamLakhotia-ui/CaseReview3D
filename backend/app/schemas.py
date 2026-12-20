@@ -23,6 +23,7 @@ class CaseSummary(BaseModel):
     id: int
     patient_name: str
     patient_age: int
+    mrn: str
     title: str
     status: str
     model_key: str
@@ -32,5 +33,4 @@ class CaseSummary(BaseModel):
 
 class CaseDetail(CaseSummary):
     patient_sex: str
-    mrn: str
     description: str

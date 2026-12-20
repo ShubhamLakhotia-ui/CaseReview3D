@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     // send /api requests to the FastAPI backend
     proxy: {
-      "/api": "http://localhost:8000",
+      "/api": "http://127.0.0.1:8000",
     },
   },
 });
