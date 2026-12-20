@@ -1,0 +1,166 @@
+.cases {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+
+.cases h1 {
+  margin: 0 0 4px;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.cases-count {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cases .muted {
+  margin: 0;
+  color: var(--muted);
+}
+
+.cases-error {
+  color: var(--mark);
+}
+
+.cases-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.filter {
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.filter.active {
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cases-empty {
+  margin-top: 24px;
+  padding: 56px 24px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.cases-empty h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.worklist-wrap {
+  margin-top: 24px;
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.worklist {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.worklist th {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.worklist td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.worklist tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.worklist tbody tr:hover {
+  background: var(--soft);
+}
+
+.patient-name {
+  font-weight: 500;
+}
+
+.case-title {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.review-button {
+  height: 38px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .hide-tablet {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .hide-phone {
+    display: none;
+  }
+
+  .cases {
+    padding: 24px 16px;
+  }
+
+  .worklist {
+    font-size: 14px;
+  }
+
+  .worklist td,
+  .worklist th {
+    padding: 10px 8px;
+  }
+
+  .case-title {
+    display: none;
+  }
+
+  .review-button {
+    height: 34px;
+    padding: 0 10px;
+  }
+}

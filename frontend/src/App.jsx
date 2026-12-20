@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, clearToken, getToken } from "./api";
 import Login from "./pages/Login";
 import TopBar from "./components/TopBar";
+import CaseList from "./pages/CaseList";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -27,7 +28,12 @@ function App() {
 
   if (!user) return <Login onLogin={setUser} />;
 
-  return <TopBar user={user} onLogout={logout} />;
+  return (
+    <>
+      <TopBar user={user} onLogout={logout} />
+      <CaseList />
+    </>
+  );
 }
 
 export default App;
