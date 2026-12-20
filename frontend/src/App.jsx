@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
+import { Route, Routes } from "react-router";
 import { api, clearToken, getToken } from "./api";
-import Login from "./pages/Login";
 import TopBar from "./components/TopBar";
 import CaseList from "./pages/CaseList";
+import CaseReview from "./pages/CaseReview";
+import Login from "./pages/Login";
+import PageNotFound from "./pages/PageNotFound";
 
 function App() {
   const [user, setUser] = useState(null);
-  // only need to check if there's a saved token
   const [checking, setChecking] = useState(() => Boolean(getToken()));
 
   // on page load, check if the saved token is still valid
@@ -31,7 +33,11 @@ function App() {
   return (
     <>
       <TopBar user={user} onLogout={logout} />
-      <CaseList />
+      <Routes>
+        <Route path="/" element={<CaseList />} />
+        <Route path="/cases/:id" element={<CaseReview />} />
+        <Route path="*" element={<PageNotFound />} />
+      </Routes>
     </>
   );
 }

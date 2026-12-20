@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { api } from "../api";
 import StatusBadge from "../components/StatusBadge";
 import "./CaseList.css";
@@ -112,7 +113,9 @@ function CaseList() {
                     {formatDate(c.created_at)}
                   </td>
                   <td>
-                    <button className="review-button">Review</button>
+                    <Link to={`/cases/${c.id}`} className="review-button">
+                      Review
+                    </Link>
                   </td>
                 </tr>
               ))}

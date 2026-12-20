@@ -34,3 +34,8 @@
   color: var(--ink);
   border-color: var(--muted);
 }
+
+.topbar-home {
+  color: inherit;
+  text-decoration: none;
+}

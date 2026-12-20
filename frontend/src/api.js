@@ -25,7 +25,9 @@ export async function api(path, options = {}) {
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.detail || "Something went wrong");
+    throw new Error(
+      typeof data.detail === "string" ? data.detail : "Something went wrong",
+    );
   }
 
   return res.json();

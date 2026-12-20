@@ -1,4 +1,3 @@
-// the app logo + name, used on the login page and in the top bar
 function Logo() {
   return (
     <div className="logo">
