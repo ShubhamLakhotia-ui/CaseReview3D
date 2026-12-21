@@ -67,6 +67,11 @@ def test_status_filter(client):
     assert [c["patient_name"] for c in res.json()] == ["Virat Kohli"]
 
 
+def test_status_filter_invalid(client):
+    res = client.get("/api/v1/cases?status=banana", headers=login(client, "bander@test.com"))
+    assert res.status_code == 422
+
+
 # --- status ---
 
 def test_change_status(client):
