@@ -189,6 +189,19 @@ def test_marker_bad_severity(client):
     assert res.status_code == 422
 
 
+def test_marker_blank_label(client):
+    headers = login(client, "bander@test.com")
+    case = client.get("/api/v1/cases", headers=headers).json()[0]
+    url = f"/api/v1/cases/{case['id']}/markers"
+
+    res = client.post(url, json={"label": "   ", "x": 1, "y": 2, "z": 3}, headers=headers)
+    assert res.status_code == 422
+
+    marker_id = client.get(url, headers=headers).json()[0]["id"]
+    res = client.patch(f"{url}/{marker_id}", json={"label": "   "}, headers=headers)
+    assert res.status_code == 422
+
+
 def test_other_doctors_markers(client):
     lee_case = client.get("/api/v1/cases", headers=login(client, "lee@test.com")).json()[0]
     url = f"/api/v1/cases/{lee_case['id']}/markers"
