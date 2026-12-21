@@ -214,7 +214,7 @@ function ModelViewer({ caseId, modelKey, onChange }) {
         <directionalLight position={[5, 8, 5]} intensity={1.2} />
         <directionalLight position={[-5, -2, -5]} intensity={0.4} />
 
-        <Suspense fallback={<Html center>Loading model…</Html>}>
+        <Suspense fallback={<Html center portal={viewer}>Loading model…</Html>}>
           <group onClick={handleModelClick}>
             {modelKey === "skull" && <SkullModel hidden={hidden} opacity={opacity} />}
             {modelKey === "shoulder_implant" && (
