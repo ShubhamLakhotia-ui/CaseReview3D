@@ -48,25 +48,33 @@ function CaseReview() {
   }
 
   async function changeStatus(status) {
-    const updated = await api(`/cases/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    });
-    setCaseData(updated);
-    setToast("Status updated");
-    reloadHistory();
+    try {
+      const updated = await api(`/cases/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      setCaseData(updated);
+      setToast("Status updated");
+      reloadHistory();
+    } catch {
+      setToast("Couldn't save the status. Please try again.");
+    }
   }
 
   async function addNote(e) {
     e.preventDefault();
-    const note = await api(`/cases/${id}/notes`, {
-      method: "POST",
-      body: JSON.stringify({ text: newNote }),
-    });
-    setNotes((current) => [note, ...current]);
-    setNewNote("");
-    setToast("Note saved");
-    reloadHistory();
+    try {
+      const note = await api(`/cases/${id}/notes`, {
+        method: "POST",
+        body: JSON.stringify({ text: newNote }),
+      });
+      setNotes((current) => [note, ...current]);
+      setNewNote("");
+      setToast("Note saved");
+      reloadHistory();
+    } catch {
+      setToast("Couldn't save the note. Please try again.");
+    }
   }
 
   if (error) {
