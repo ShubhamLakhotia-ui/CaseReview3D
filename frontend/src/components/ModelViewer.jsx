@@ -50,6 +50,11 @@ const VIEWS = [
 ];
 
 const SEVERITY = { low: "Low", medium: "Medium", high: "High" };
+const SEVERITY_MEANING = {
+  low: "minor, check at the next routine visit",
+  medium: "needs a closer look",
+  high: "urgent, act on it",
+};
 const PIN_COLORS = { low: "#0E7C86", medium: "#D97706", high: "#DC2626" };
 
 function isShown(object, model) {
@@ -102,9 +107,13 @@ function ModelViewer({ caseId, modelKey, onChange }) {
   const [label, setLabel] = useState("");
   const [hovered, setHovered] = useState(null);
   const [pending, setPending] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const savingNow = useRef(false);
+  const [saveError, setSaveError] = useState("");
   const parts = PARTS[modelKey] ?? PARTS.knee_implant;
   const panel = useRef();
   const markersUrl = `/cases/${caseId}/markers`;
+  const nextLabel = label.trim() || `Marker ${markers.length + 1}`;
 
   useEffect(() => {
     api(markersUrl).then(setMarkers);
@@ -146,25 +155,30 @@ function ModelViewer({ caseId, modelKey, onChange }) {
     if (part) point.sub(part.position);
 
     setPending({ part: part?.name ?? null, point: point.toArray(), shown: hit.point.toArray() });
+    setSaveError("");
   }
 
   async function placeMarker(severity) {
+    // a ref, because a fast double click comes before the state updates
+    if (savingNow.current) return;
+    savingNow.current = true;
+    setSaving(true);
     const [x, y, z] = pending.point;
-    const marker = await api(markersUrl, {
-      method: "POST",
-      body: JSON.stringify({
-        label: label || `Marker ${markers.length + 1}`,
-        part: pending.part,
-        severity,
-        x,
-        y,
-        z,
-      }),
-    });
-    setMarkers((current) => [...current, marker]);
-    onChange();
-    setLabel("");
-    setPending(null);
+    try {
+      const marker = await api(markersUrl, {
+        method: "POST",
+        body: JSON.stringify({ label: nextLabel, part: pending.part, severity, x, y, z }),
+      });
+      setMarkers((current) => [...current, marker]);
+      onChange();
+      setLabel("");
+      setPending(null);
+    } catch {
+      setSaveError("Couldn't save the marker. Please try again.");
+    } finally {
+      savingNow.current = false;
+      setSaving(false);
+    }
   }
 
   async function renameMarker(marker, newLabel) {
@@ -228,12 +242,14 @@ function ModelViewer({ caseId, modelKey, onChange }) {
             <sphereGeometry args={[0.14, 16, 16]} />
             <meshStandardMaterial color="#EA580C" transparent opacity={0.5} />
             <Html portal={viewer} className="marker-confirm">
-              <p>Place &ldquo;{label || `Marker ${markers.length + 1}`}&rdquo; here?</p>
+              <p>Place &ldquo;{nextLabel}&rdquo; here?</p>
               <div className="marker-confirm-buttons">
                 {Object.entries(SEVERITY).map(([value, name]) => (
                   <button
                     key={value}
                     className={`severity-button ${value}`}
+                    title={SEVERITY_MEANING[value]}
+                    disabled={saving}
                     onClick={() => placeMarker(value)}
                   >
                     {name}
@@ -243,6 +259,7 @@ function ModelViewer({ caseId, modelKey, onChange }) {
                   Cancel
                 </button>
               </div>
+              {saveError && <p className="marker-error">{saveError}</p>}
             </Html>
           </mesh>
         )}
@@ -323,7 +340,14 @@ function ModelViewer({ caseId, modelKey, onChange }) {
             aria-label="Label for the next marker"
             maxLength={100}
           />
-          <p className="tool-hint">Then click the model and pick how serious it is.</p>
+          <p className="tool-hint">Then click the model and pick a level:</p>
+          <ul className="severity-legend">
+            {Object.entries(SEVERITY).map(([value, name]) => (
+              <li key={value}>
+                <span className={`severity-tag ${value}`}>{name}</span> {SEVERITY_MEANING[value]}
+              </li>
+            ))}
+          </ul>
           {markers.map((m) => (
             <div key={m.id} className="marker-row">
               <input

@@ -51,6 +51,8 @@ class CaseDetail(CaseSummary):
 
 
 class MarkerCreate(BaseModel):
+    model_config = {"str_strip_whitespace": True}
+
     label: str = Field(min_length=1, max_length=100)
     part: str | None = Field(default=None, max_length=50)
     severity: Literal["low", "medium", "high"] = "medium"
@@ -60,6 +62,8 @@ class MarkerCreate(BaseModel):
 
 
 class MarkerUpdate(BaseModel):
+    model_config = {"str_strip_whitespace": True}
+
     label: str = Field(min_length=1, max_length=100)
 
 

@@ -86,8 +86,8 @@ function Login({ onLogin }) {
 
         <div>
           <p className="login-tagline">
-            Open a case, review the 3D model, mark it up and measure, all in one
-            place.
+            Open a case, review the 3D model and mark what needs attention, all
+            in one place.
           </p>
           <p className="login-note mono">Demo build · made-up patients only</p>
         </div>
