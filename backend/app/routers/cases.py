@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,7 +37,10 @@ def add_history(db: Session, case_id: int, user: User, action: str):
 
 
 @router.get("", response_model=list[CaseSummary])
-def list_cases(status: str | None = None, user: User = Depends(get_current_user)):
+def list_cases(
+    status: Literal["new", "in_review", "completed"] | None = None,
+    user: User = Depends(get_current_user),
+):
     if status:
         return [case for case in user.cases if case.status == status]
     return user.cases
