@@ -23,6 +23,11 @@ export async function api(path, options = {}) {
     },
   });
 
+  if (res.status === 401 && token) {
+    clearToken();
+    window.location.assign("/");
+  }
+
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(
